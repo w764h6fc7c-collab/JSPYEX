@@ -1,0 +1,2714 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>CodeForge — iPhone Execution Cockpit</title>
+
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#090d16;
+  --panel:#111827;
+  --panel2:#172235;
+  --line:#27354b;
+  --text:#e7edf7;
+  --muted:#8999b1;
+  --blue:#3987ff;
+  --green:#27d49b;
+  --red:#ff596c;
+  --yellow:#f4bd55;
+  --radius:13px;
+}
+* {box-sizing:border-box}
+html {background:var(--bg);scroll-behavior:smooth}
+body {
+  margin:0;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+  font-size:14px;
+  -webkit-text-size-adjust:100%;
+}
+button,input,textarea,select {font:inherit}
+button {
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--panel2);
+  color:var(--text);
+  min-height:44px;
+  padding:10px 14px;
+  touch-action:manipulation;
+  cursor:pointer;
+}
+button:active {opacity:.7}
+button.primary {background:var(--blue);border-color:var(--blue);color:white}
+button.danger {background:#481c2b;border-color:#713043}
+button.success {background:#103d34;border-color:#17634d}
+button:disabled {opacity:.4}
+input,textarea,select {
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#090f1b;
+  color:var(--text);
+  padding:12px;
+  outline:none;
+}
+input:focus,textarea:focus,select:focus {border-color:var(--blue)}
+textarea {
+  resize:vertical;
+  min-height:150px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:13px;
+  line-height:1.55;
+  tab-size:2;
+  white-space:pre;
+  overflow:auto;
+  -webkit-overflow-scrolling:touch;
+}
+label {display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+small,.muted {color:var(--muted)}
+header {
+  position:sticky;
+  top:0;
+  z-index:20;
+  padding:12px 15px;
+  background:#090d16ed;
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.header-row {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand {font-size:19px;font-weight:800;letter-spacing:-.6px}
+.brand span {color:var(--blue)}
+.status {font-size:11px;color:var(--green)}
+main {max-width:850px;margin:auto;padding:13px;display:grid;gap:13px}
+.panel {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:14px;
+  min-width:0;
+}
+.panel-title {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:13px;
+  font-weight:750;
+  font-size:15px;
+}
+.section-number {
+  display:inline-grid;
+  place-items:center;
+  width:23px;height:23px;
+  border-radius:7px;
+  background:#20385e;
+  color:#80b4ff;
+  margin-right:7px;
+  font-size:12px;
+}
+.row {display:flex;gap:8px;align-items:center}
+.row>* {min-width:0;flex:1}
+.row button {flex:0 0 auto}
+.stack {display:grid;gap:10px}
+.grid2 {display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.toolbar {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.toolbar button {
+  min-width:37px;
+  min-height:38px;
+  padding:6px 10px;
+  font-family:monospace;
+}
+.editor-heading {display:flex;justify-content:space-between;align-items:center;margin:12px 0 7px}
+.editor-heading strong {font-size:13px}
+.output {
+  background:#070b12;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:11px;
+  min-height:65px;
+  max-height:350px;
+  overflow:auto;
+  font-family:ui-monospace,monospace;
+  font-size:12px;
+  line-height:1.6;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.log-log {color:#c6d5ec}
+.log-warn {color:var(--yellow)}
+.log-error {color:var(--red)}
+.log-result {color:var(--green)}
+.log-meta {color:var(--muted)}
+.step {
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px;
+  margin-bottom:9px;
+  background:#0c1422;
+}
+.step-top {display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.step textarea {min-height:115px}
+.badge {
+  font-size:10px;
+  padding:4px 7px;
+  background:#1c2d45;
+  border-radius:20px;
+  color:#a9caff;
+}
+.field {margin-bottom:11px}
+.notice {
+  padding:10px;
+  border-radius:8px;
+  background:#17243a;
+  border:1px solid #2b456a;
+  color:#b9cce8;
+  font-size:12px;
+  line-height:1.5;
+}
+.warning {
+  background:#332617;
+  border-color:#795126;
+  color:#ffdaa0;
+}
+#vaultList {display:grid;gap:7px}
+.vault-item {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  background:#0c1422;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:8px;
+}
+.vault-item button {min-height:36px;padding:6px 10px}
+footer {text-align:center;padding:10px;color:var(--muted);font-size:11px}
+.hidden {display:none!important}
+@media(min-width:650px) {
+  main {padding:20px}
+  .panel {padding:18px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-row">
+    <div>
+      <div class="brand">CODE<span>FORGE</span></div>
+      <small>iPhone Execution Cockpit</small>
+    </div>
+    <div id="systemStatus" class="status">● LOCAL ENGINE READY</div>
+  </div>
+</header>
+
+<main>
+
+  <section class="panel">
+    <div class="panel-title">
+      <span><span class="section-number">01</span>JavaScript Execution</span>
+      <span class="badge">SANDBOXED</span>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="timeout">Execution timeout</label>
+        <select id="timeout">
+          <option value="1000">1 second</option>
+          <option value="3000">3 seconds</option>
+          <option value="5000" selected>5 seconds</option>
+          <option value="10000">10 seconds</option>
+          <option value="15000">15 seconds</option>
+          <option value="20000">20 seconds</option>
+          <option value="30000">30 seconds</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Execution mode</label>
+        <input value="Isolated Web Worker" readonly>
+      </div>
+    </div>
+
+    <div class="editor-heading">
+      <strong>JavaScript editor</strong>
+      <small id="editorLength">0 characters</small>
+    </div>
+
+    <textarea id="codeEditor" autocapitalize="off" autocomplete="off"
+      autocorrect="off" spellcheck="false"
+      placeholder="// Write JavaScript here&#10;const numbers = [1, 2, 3, 4];&#10;return numbers.reduce((a,b) => a+b, 0);"></textarea>
+
+    <div class="toolbar" id="symbolBar">
+      <button data-symbol="{">{ }</button>
+      <button data-symbol="[">[ ]</button>
+      <button data-symbol="(">( )</button>
+      <button data-symbol="=>">=&gt;</button>
+      <button data-symbol=";">;</button>
+      <button data-symbol="&quot;">"</button>
+      <button data-symbol="'">'</button>
+      <button data-symbol="=">=</button>
+      <button data-symbol="&amp;&amp;">&&</button>
+      <button data-symbol="||">||</button>
+    </div>
+
+    <div class="row">
+      <button id="runButton" class="primary">▶ Run</button>
+      <button id="stopButton" class="danger">■ Stop</button>
+      <button id="clearButton">Clear</button>
+    </div>
+
+    <div class="editor-heading">
+      <strong>Execution output</strong>
+      <small id="runtime">Not executed</small>
+    </div>
+    <div id="output" class="output" aria-live="polite">Waiting for execution...</div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      <span><span class="section-number">02</span>Pipeline Engine</span>
+      <span class="badge">SEQUENTIAL</span>
+    </div>
+
+    <div class="notice">
+      Each step receives the previous step's returned value through
+      the variable <code>input</code>. Steps execute sequentially.
+    </div>
+
+    <div id="pipelineSteps"></div>
+
+    <div class="row">
+      <button id="addStepButton">＋ Add step</button>
+      <button id="runPipelineButton" class="primary">▶ Run pipeline</button>
+    </div>
+    <div class="editor-heading"><strong>Pipeline output</strong></div>
+    <div id="pipelineOutput" class="output">No pipeline execution yet.</div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      <span><span class="section-number">03</span>Script Vault</span>
+      <span class="badge">INDEXEDDB</span>
+    </div>
+
+    <div class="row">
+      <button id="saveScriptButton" class="primary">Save current script</button>
+      <button id="refreshVaultButton">Refresh</button>
+    </div>
+    <div id="vaultList" style="margin-top:12px">
+      <small>Loading saved scripts...</small>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      <span><span class="section-number">04</span>Export Centre</span>
+    </div>
+    <div class="grid2">
+      <button id="exportHTMLButton">Export HTML</button>
+      <button id="exportJSONButton">Export JSON</button>
+    </div>
+    <div class="notice" style="margin-top:10px">
+      Exports use the native iOS Share Sheet when supported.
+      Otherwise, a local download is attempted.
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      <span><span class="section-number">05</span>Python Runtime</span>
+      <span class="badge">OPTIONAL WASM</span>
+    </div>
+    <div class="notice">
+      Python is not included in the offline core. Pyodide is downloaded
+      only after manually requesting it while online.
+    </div>
+    <button id="loadPythonButton" class="primary" style="width:100%;margin-top:10px">
+      Load Python WASM
+    </button>
+    <div id="pythonStatus" class="muted" style="margin-top:10px">Python not loaded.</div>
+    <textarea id="pythonEditor" placeholder="# Python code&#10;print('Hello from Python')" autocapitalize="off" spellcheck="false"></textarea>
+    <button id="runPythonButton" style="width:100%;margin-top:8px" disabled>Run Python</button>
+    <div id="pythonOutput" class="output" style="margin-top:10px">Python output appears here.</div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      <span><span class="section-number">06</span>GitHub Pages Deployer</span>
+      <span class="badge">REST API</span>
+    </div>
+
+    <div class="notice warning">
+      Your Personal Access Token is stored locally on this device.
+      Anyone with access to this browser profile may be able to access
+      it. Never use a public or shared device. Requests transmit the
+      token only to GitHub's API over HTTPS.
+    </div>
+
+    <div class="field" style="margin-top:12px">
+      <label for="githubToken">GitHub Personal Access Token</label>
+      <input id="githubToken" type="password" autocomplete="off"
+        autocapitalize="off" placeholder="github_pat_..." spellcheck="false">
+    </div>
+
+    <div class="field">
+      <label for="githubRepo">Repository (username/repo)</label>
+      <input id="githubRepo" placeholder="username/repository"
+        autocapitalize="off" spellcheck="false">
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="githubBranch">Branch</label>
+        <input id="githubBranch" value="main">
+      </div>
+      <div class="field">
+        <label for="githubPath">Target file path</label>
+        <input id="githubPath" value="index.html">
+      </div>
+    </div>
+
+    <div class="row">
+      <button id="saveGitHubSettingsButton">Save settings</button>
+      <button id="deployButton" class="primary">↑ Deploy Live</button>
+    </div>
+
+    <div id="deployStatus" class="output" style="margin-top:10px">
+      Awaiting deployment.
+    </div>
+    <div id="liveURL" style="margin-top:10px;overflow-wrap:anywhere"></div>
+  </section>
+
+  <footer>
+    CODEFORGE · LOCAL-FIRST · SINGLE-FILE APPLICATION
+    <br>JavaScript execution is isolated in a disposable Web Worker.
+  </footer>
+
+</main>
+
+<script>
+"use strict";
+
+/* =========================================================
+   CODEFORGE CORE ENGINE
+   PART 1: CORE FUNCTIONS AND STORAGE
+   PART 2: UI HANDLERS AND INITIALISATION FOLLOW
+   ========================================================= */
+
+/* ---------- APPLICATION STATE ---------- */
+
+const CF = {
+  db: null,
+  worker: null,
+  python: null,
+  pipeline: [],
+  nextStepId: 1,
+  running: false
+};
+
+const $ = id => document.getElementById(id);
+
+function setStatus(message, colour) {
+  $("systemStatus").textContent = "● " + message;
+  $("systemStatus").style.color = colour || "var(--green)";
+}
+
+function safeString(value) {
+  if (typeof value === "string") return value;
+  try {
+    return JSON.stringify(value, null, 2);
+  } catch {
+    return String(value);
+  }
+}
+
+function appendOutput(target, message, type = "log") {
+  const node = document.createElement("div");
+  node.className = "log-" + type;
+  node.textContent = message;
+  target.appendChild(node);
+}
+
+function clearOutput(target) {
+  target.replaceChildren();
+}
+
+/* ---------- INDEXEDDB STORAGE ---------- */
+
+const DB_NAME = "CodeForge_iPhone";
+const DB_VERSION = 1;
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) {
+      reject(new Error("IndexedDB unavailable"));
+      return;
+    }
+
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+    request.onupgradeneeded = event => {
+      const db = event.target.result;
+
+      if (!db.objectStoreNames.contains("scripts")) {
+        const store = db.createObjectStore("scripts", {
+          keyPath: "id",
+          autoIncrement: true
+        });
+        store.createIndex("updated", "updated");
+      }
+
+      if (!db.objectStoreNames.contains("settings")) {
+        db.createObjectStore("settings", {keyPath:"key"});
+      }
+    };
+
+    request.onsuccess = () => {
+      CF.db = request.result;
+      resolve(CF.db);
+    };
+
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function dbOperation(storeName, mode, operation) {
+  return new Promise((resolve, reject) => {
+    if (!CF.db) {
+      reject(new Error("Database not initialised"));
+      return;
+    }
+
+    const tx = CF.db.transaction(storeName, mode);
+    const store = tx.objectStore(storeName);
+    let request;
+
+    try {
+      request = operation(store);
+    } catch (error) {
+      reject(error);
+      return;
+    }
+
+    if (request) {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    } else {
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    }
+  });
+}
+
+async function saveScript(name, code) {
+  return dbOperation("scripts", "readwrite", store =>
+    store.put({
+      name: name || "Untitled script",
+      code,
+      updated: Date.now()
+    })
+  );
+}
+
+async function getScripts() {
+  return dbOperation("scripts", "readonly", store => store.getAll());
+}
+
+async function deleteScript(id) {
+  return dbOperation("scripts", "readwrite", store => store.delete(id));
+}
+
+async function saveSetting(key, value) {
+  return dbOperation("settings", "readwrite", store =>
+    store.put({key, value})
+  );
+}
+
+async function getSetting(key) {
+  return dbOperation("settings", "readonly", store => store.get(key));
+}
+
+/* ---------- WORKER EXECUTION ENGINE ---------- */
+
+/*
+  Worker source is generated locally as a Blob.
+  No remote scripts or external libraries are required.
+
+  The worker is terminated on timeout. This prevents a
+  synchronous infinite loop from blocking the main thread.
+
+  The worker's structured-clone return channel supports
+  ordinary JSON-compatible values, not arbitrary DOM objects.
+*/
+
+function makeWorkerSource() {
+  return `
+"use strict";
+
+function encode(value) {
+  try {
+    return JSON.parse(JSON.stringify(value));
+  } catch {
+    return String(value);
+  }
+}
+
+self.onmessage = async function(event) {
+  const source = event.data.code;
+  const input = event.data.input;
+  const logs = [];
+  const start = performance.now();
+
+  const record = (level, args) => {
+    logs.push({
+      level,
+      values: args.map(encode)
+    });
+  };
+
+  const consoleProxy = {
+    log: (...args) => record("log", args),
+    info: (...args) => record("log", args),
+    debug: (...args) => record("log", args),
+    warn: (...args) => record("warn", args),
+    error: (...args) => record("error", args)
+  };
+
+  try {
+    const execute = new Function(
+      "input",
+      "console",
+      '"use strict";\\n' + source
+    );
+
+    const result = await execute(input, consoleProxy);
+    const runtime = performance.now() - start;
+
+    self.postMessage({
+      ok: true,
+      result: encode(result),
+      logs,
+      runtime
+    });
+
+  } catch(error) {
+    self.postMessage({
+      ok: false,
+      error: {
+        name: error.name || "Error",
+        message: error.message || String(error),
+        stack: error.stack || ""
+      },
+      logs,
+      runtime: performance.now() - start
+    });
+  }
+};
+`;
+}
+
+function executeSandbox(code, input, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    if (CF.worker) {
+      CF.worker.terminate();
+      CF.worker = null;
+    }
+
+    let blobURL = null;
+    let settled = false;
+    const start = performance.now();
+
+    function cleanup() {
+      if (CF.worker) {
+        CF.worker.terminate();
+        CF.worker = null;
+      }
+      if (blobURL) URL.revokeObjectURL(blobURL);
+      CF.running = false;
+    }
+
+    function finish(callback, result) {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      callback(result);
+    }
+
+    try {
+      const blob = new Blob(
+        [makeWorkerSource()],
+        {type:"text/javascript"}
+      );
+
+      blobURL = URL.createObjectURL(blob);
+      CF.worker = new Worker(blobURL);
+      CF.running = true;
+
+      const timer = setTimeout(() => {
+        if (settled) return;
+
+        finish(reject, new Error(
+          "Execution terminated: timeout after " +
+          timeoutMs + " ms."
+        ));
+      }, timeoutMs);
+
+      CF.worker.onmessage = event => {
+        clearTimeout(timer);
+
+        const result = event.data;
+        result.wallRuntime = performance.now() - start;
+
+        finish(resolve, result);
+      };
+
+      CF.worker.onerror = event => {
+        clearTimeout(timer);
+        finish(reject, new Error(
+          event.message || "Web Worker execution failed."
+        ));
+      };
+
+      CF.worker.postMessage({code, input});
+
+    } catch(error) {
+      finish(reject, error);
+    }
+  });
+}
+
+function stopExecution() {
+  if (CF.worker) {
+    CF.worker.terminate();
+    CF.worker = null;
+  }
+  CF.running = false;
+}
+
+/* ---------- SEQUENTIAL PIPELINE ENGINE ---------- */
+
+async function runPipeline(steps, initialInput, timeoutMs, onStep) {
+  let input = initialInput;
+  const results = [];
+  const started = performance.now();
+
+  for (let index = 0; index < steps.length; index++) {
+    const step = steps[index];
+
+    if (!step.code.trim()) {
+      throw new Error("Pipeline step " + (index + 1) + " is empty.");
+    }
+
+    const result = await executeSandbox(
+      step.code,
+      input,
+      timeoutMs
+    );
+
+    results.push({
+      step: index + 1,
+      result: result.result,
+      logs: result.logs,
+      runtime: result.runtime
+    });
+
+    if (onStep) onStep(index, result);
+
+    if (!result.ok) {
+      throw new Error(
+        "Pipeline stopped at step " + (index + 1) +
+        ": " + result.error.message
+      );
+    }
+
+    input = result.result;
+  }
+
+  return {
+    result: input,
+    steps: results,
+    totalRuntime: performance.now() - started
+  };
+}
+
+/* ---------- UTF-8 SAFE BASE64 ---------- */
+
+/*
+  TextEncoder converts Unicode into UTF-8 bytes.
+  Binary chunks prevent argument-size overflow.
+*/
+
+function utf8ToBase64(text) {
+  const bytes = new TextEncoder().encode(text);
+  const chunkSize = 0x8000;
+  let binary = "";
+
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    const chunk = bytes.subarray(
+      offset,
+      Math.min(offset + chunkSize, bytes.length)
+    );
+    binary += String.fromCharCode(...chunk);
+  }
+
+  return btoa(binary);
+}
+
+/* ---------- GITHUB REST API DEPLOYER ---------- */
+
+function validateGitHubSettings(settings) {
+  if (!settings.token) throw new Error("GitHub token is required.");
+
+  if (!/^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(settings.repo)) {
+    throw new Error("Repository must use username/repository format.");
+  }
+
+  if (!settings.branch.trim()) throw new Error("Branch is required.");
+
+  if (
+    !settings.path.trim() ||
+    settings.path.startsWith("/") ||
+    settings.path.split("/").includes("..")
+  ) {
+    throw new Error("Invalid target file path.");
+  }
+}
+
+function githubHeaders(token) {
+  return {
+    "Authorization": "Bearer " + token,
+    "Accept": "application/vnd.github+json",
+    "Content-Type": "application/json",
+    "X-GitHub-Api-Version": "2022-11-28"
+  };
+}
+
+async function githubRequest(url, token, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      ...githubHeaders(token),
+      ...(options.headers || {})
+    }
+  });
+
+  const text = await response.text();
+  let data;
+
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = {message:text};
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      "GitHub API " + response.status + ": " +
+      (data.message || response.statusText)
+    );
+  }
+
+  return data;
+}
+
+async function deployToGitHub(settings, html) {
+  validateGitHubSettings(settings);
+
+  if (!navigator.onLine) {
+    throw new Error("Internet connection required for deployment.");
+  }
+
+  const [owner, repo] = settings.repo.split("/");
+  const encodedPath = settings.path
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/");
+
+  const base =
+    "https://api.github.com/repos/" +
+    encodeURIComponent(owner) + "/" +
+    encodeURIComponent(repo) +
+    "/contents/" + encodedPath;
+
+  const branch = encodeURIComponent(settings.branch);
+
+  let existingSHA = null;
+
+  /*
+    GET existing content:
+    A 404 means this file does not yet exist.
+  */
+
+  const getResponse = await fetch(
+    base + "?ref=" + branch,
+    {
+      headers:githubHeaders(settings.token)
+    }
+  );
+
+  if (getResponse.status === 200) {
+    const existing = await getResponse.json();
+    existingSHA = existing.sha;
+  } else if (getResponse.status !== 404) {
+    let message = "Unable to inspect existing repository file.";
+    try {
+      const errorData = await getResponse.json();
+      message = errorData.message || message;
+    } catch {}
+    throw new Error(
+      "GitHub GET " + getResponse.status + ": " + message
+    );
+  }
+
+  const payload = {
+    message: "Deploy CodeForge from iPhone",
+    content: utf8ToBase64(html),
+    branch:settings.branch
+  };
+
+  if (existingSHA) payload.sha = existingSHA;
+
+  const result = await githubRequest(base, settings.token, {
+    method:"PUT",
+    body:JSON.stringify(payload)
+  });
+
+  const liveURL =
+    "https://" + owner + ".github.io/" +
+    repo + (settings.path === "index.html" ? "/" : "/" +
+    settings.path.replace(/\/index\.html$/, ""));
+
+  return {
+    result,
+    liveURL,
+    commitSHA:result.commit?.sha || "",
+    fileSHA:result.content?.sha || ""
+  };
+}
+
+/* ---------- END PART 1 CORE FUNCTIONS ---------- */
+
+/* PART 2 CONTINUES HERE INSIDE THIS SCRIPT ELEMENT */
+
+/* =========================================================
+   CODEFORGE CORE ENGINE
+   PART 2: MOBILE UI, PYTHON, DEPLOYMENT & INITIALISATION
+   ========================================================= */
+
+/* ---------- MOBILE EDITOR ---------- */
+
+$("codeEditor").addEventListener("input", () => {
+  $("editorLength").textContent =
+    $("codeEditor").value.length + " characters";
+});
+
+$("symbolBar").addEventListener("click", event => {
+  const button = event.target.closest("[data-symbol]");
+  if (!button) return;
+
+  const editor = $("codeEditor");
+  const symbol = button.dataset.symbol;
+
+  const pairs = {
+    "{":"}",
+    "[":"]",
+    "(" : ")",
+    '"':'"',
+    "'":"' "
+  };
+
+  const start = editor.selectionStart;
+  const end = editor.selectionEnd;
+  const selected = editor.value.slice(start, end);
+
+  let insertion = symbol;
+  let cursorOffset = symbol.length;
+
+  if (symbol in pairs) {
+    const closing = pairs[symbol].trim();
+    insertion = symbol + selected + closing;
+    cursorOffset = symbol.length;
+  }
+
+  editor.setRangeText(insertion, start, end, "end");
+
+  if (!selected && symbol in pairs) {
+    editor.setSelectionRange(
+      start + cursorOffset,
+      start + cursorOffset
+    );
+  }
+
+  editor.focus();
+  editor.dispatchEvent(new Event("input"));
+});
+
+/* ---------- OUTPUT FORMATTING ---------- */
+
+function displayExecution(result, target) {
+  clearOutput(target);
+
+  for (const entry of result.logs || []) {
+    const message = entry.values
+      .map(safeString)
+      .join(" ");
+
+    appendOutput(
+      target,
+      "[" + entry.level.toUpperCase() + "] " + message,
+      entry.level === "warn" ? "warn" :
+      entry.level === "error" ? "error" : "log"
+    );
+  }
+
+  if (!result.ok) {
+    appendOutput(
+      target,
+      result.error.name + ": " + result.error.message,
+      "error"
+    );
+
+    if (result.error.stack) {
+      appendOutput(target, result.error.stack, "meta");
+    }
+    return;
+  }
+
+  appendOutput(
+    target,
+    "RETURN: " + safeString(result.result),
+    "result"
+  );
+
+  appendOutput(
+    target,
+    "Worker runtime: " +
+    Number(result.runtime).toFixed(3) + " ms",
+    "meta"
+  );
+
+  appendOutput(
+    target,
+    "Total wall runtime: " +
+    Number(result.wallRuntime).toFixed(3) + " ms",
+    "meta"
+  );
+}
+
+/* ---------- SINGLE EXECUTION ---------- */
+
+$("runButton").addEventListener("click", async () => {
+  if (CF.running) {
+    appendOutput($("output"), "Execution already running.", "warn");
+    return;
+  }
+
+  const code = $("codeEditor").value;
+
+  if (!code.trim()) {
+    appendOutput($("output"), "Editor is empty.", "warn");
+    return;
+  }
+
+  const timeout = Number($("timeout").value);
+
+  $("runButton").disabled = true;
+  $("runButton").textContent = "Running...";
+  $("runtime").textContent = "Executing";
+
+  clearOutput($("output"));
+  setStatus("WORKER RUNNING", "var(--yellow)");
+
+  const started = performance.now();
+
+  try {
+    const result = await executeSandbox(code, undefined, timeout);
+    displayExecution(result, $("output"));
+
+    $("runtime").textContent =
+      (performance.now() - started).toFixed(2) + " ms";
+
+    setStatus(
+      result.ok ? "EXECUTION COMPLETE" : "EXECUTION ERROR",
+      result.ok ? "var(--green)" : "var(--red)"
+    );
+
+  } catch(error) {
+    appendOutput($("output"), error.message, "error");
+    $("runtime").textContent = "Terminated";
+    setStatus("EXECUTION TERMINATED", "var(--red)");
+
+  } finally {
+    $("runButton").disabled = false;
+    $("runButton").textContent = "▶ Run";
+  }
+});
+
+$("stopButton").addEventListener("click", () => {
+  if (!CF.worker) {
+    appendOutput($("output"), "No active worker.", "meta");
+    return;
+  }
+
+  stopExecution();
+
+  appendOutput(
+    $("output"),
+    "Worker manually terminated.",
+    "warn"
+  );
+
+  setStatus("WORKER STOPPED", "var(--yellow)");
+});
+
+$("clearButton").addEventListener("click", () => {
+  $("codeEditor").value = "";
+  $("editorLength").textContent = "0 characters";
+  clearOutput($("output"));
+  $("runtime").textContent = "Not executed";
+});
+
+/* ---------- PIPELINE INTERFACE ---------- */
+
+const pipelineInputLabel = document.createElement("label");
+pipelineInputLabel.textContent = "Initial pipeline input (JSON)";
+pipelineInputLabel.htmlFor = "pipelineInput";
+
+const pipelineInput = document.createElement("textarea");
+pipelineInput.id = "pipelineInput";
+pipelineInput.rows = 3;
+pipelineInput.style.minHeight = "75px";
+pipelineInput.value = "null";
+pipelineInput.spellcheck = false;
+
+$("pipelineSteps").before(pipelineInputLabel, pipelineInput);
+
+function addPipelineStep(code = "") {
+  const id = CF.nextStepId++;
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "step";
+  wrapper.dataset.stepId = id;
+
+  const top = document.createElement("div");
+  top.className = "step-top";
+
+  const heading = document.createElement("strong");
+  heading.textContent = "Step " + id;
+
+  const badge = document.createElement("span");
+  badge.className = "badge";
+  badge.textContent = "INPUT → OUTPUT";
+
+  const remove = document.createElement("button");
+  remove.textContent = "Remove";
+  remove.style.minHeight = "34px";
+  remove.style.padding = "5px 10px";
+
+  remove.addEventListener("click", () => {
+    wrapper.remove();
+    updatePipelineNumbers();
+  });
+
+  top.append(heading, badge, remove);
+
+  const editor = document.createElement("textarea");
+  editor.className = "pipeline-code";
+  editor.value = code;
+  editor.autocapitalize = "off";
+  editor.autocomplete = "off";
+  editor.spellcheck = false;
+  editor.placeholder =
+    "// Step code\n// Previous result is available as input\nreturn input;";
+
+  wrapper.append(top, editor);
+  $("pipelineSteps").appendChild(wrapper);
+
+  updatePipelineNumbers();
+}
+
+function updatePipelineNumbers() {
+  [...$("pipelineSteps").children].forEach((step, index) => {
+    step.querySelector("strong").textContent = "Step " + (index + 1);
+  });
+}
+
+function getPipelineSteps() {
+  return [...$("pipelineSteps").querySelectorAll(".pipeline-code")]
+    .map(editor => ({code:editor.value}));
+}
+
+$("addStepButton").addEventListener("click", () => {
+  addPipelineStep();
+});
+
+$("runPipelineButton").addEventListener("click", async () => {
+  if (CF.running) {
+    appendOutput($("pipelineOutput"), "Another execution is running.", "warn");
+    return;
+  }
+
+  const steps = getPipelineSteps();
+
+  if (!steps.length) {
+    appendOutput($("pipelineOutput"), "No pipeline steps.", "error");
+    return;
+  }
+
+  let initialInput;
+
+  try {
+    initialInput = JSON.parse(pipelineInput.value);
+  } catch(error) {
+    appendOutput(
+      $("pipelineOutput"),
+      "Invalid initial JSON: " + error.message,
+      "error"
+    );
+    return;
+  }
+
+  const timeout = Number($("timeout").value);
+
+  $("runPipelineButton").disabled = true;
+  $("runPipelineButton").textContent = "Running...";
+
+  clearOutput($("pipelineOutput"));
+  setStatus("PIPELINE RUNNING", "var(--yellow)");
+
+  try {
+    const result = await runPipeline(
+      steps,
+      initialInput,
+      timeout,
+      (index, stepResult) => {
+        appendOutput(
+          $("pipelineOutput"),
+          "Step " + (index + 1) +
+          " completed in " +
+          Number(stepResult.runtime).toFixed(3) + " ms",
+          stepResult.ok ? "result" : "error"
+        );
+
+        for (const entry of stepResult.logs || []) {
+          appendOutput(
+            $("pipelineOutput"),
+            "  [" + entry.level + "] " +
+            entry.values.map(safeString).join(" "),
+            entry.level === "error" ? "error" : "log"
+          );
+        }
+      }
+    );
+
+    appendOutput(
+      $("pipelineOutput"),
+      "FINAL RESULT:\n" + safeString(result.result),
+      "result"
+    );
+
+    appendOutput(
+      $("pipelineOutput"),
+      "Total pipeline runtime: " +
+      result.totalRuntime.toFixed(3) + " ms",
+      "meta"
+    );
+
+    setStatus("PIPELINE COMPLETE");
+
+  } catch(error) {
+    appendOutput($("pipelineOutput"), error.message, "error");
+    setStatus("PIPELINE FAILED", "var(--red)");
+
+  } finally {
+    $("runPipelineButton").disabled = false;
+    $("runPipelineButton").textContent = "▶ Run pipeline";
+  }
+});
+
+/* ---------- SCRIPT VAULT ---------- */
+
+async function refreshVault() {
+  const container = $("vaultList");
+  container.replaceChildren();
+
+  try {
+    const scripts = await getScripts();
+
+    if (!scripts.length) {
+      container.textContent = "No saved scripts.";
+      return;
+    }
+
+    scripts.sort((a,b) => b.updated - a.updated);
+
+    scripts.forEach(script => {
+      const item = document.createElement("div");
+      item.className = "vault-item";
+
+      const details = document.createElement("div");
+      details.style.minWidth = "0";
+
+      const name = document.createElement("strong");
+      name.textContent = script.name;
+
+      const date = document.createElement("small");
+      date.textContent = new Date(script.updated).toLocaleString();
+
+      details.append(name, document.createElement("br"), date);
+
+      const actions = document.createElement("div");
+      actions.className = "row";
+
+      const load = document.createElement("button");
+      load.textContent = "Load";
+
+      load.addEventListener("click", () => {
+        $("codeEditor").value = script.code;
+        $("editorLength").textContent =
+          script.code.length + " characters";
+
+        window.scrollTo({top:0, behavior:"smooth"});
+      });
+
+      const remove = document.createElement("button");
+      remove.textContent = "×";
+      remove.className = "danger";
+
+      remove.addEventListener("click", async () => {
+        if (!confirm("Delete " + script.name + "?")) return;
+
+        await deleteScript(script.id);
+        refreshVault();
+      });
+
+      actions.append(load, remove);
+      item.append(details, actions);
+      container.appendChild(item);
+    });
+
+  } catch(error) {
+    container.textContent = "Vault error: " + error.message;
+  }
+}
+
+$("saveScriptButton").addEventListener("click", async () => {
+  const code = $("codeEditor").value;
+
+  if (!code.trim()) {
+    alert("Enter code before saving.");
+    return;
+  }
+
+  const name = prompt("Script name:", "My JavaScript");
+
+  if (name === null) return;
+
+  try {
+    await saveScript(name.trim() || "Untitled", code);
+    await refreshVault();
+    alert("Script saved locally.");
+
+  } catch(error) {
+    alert("Save failed: " + error.message);
+  }
+});
+
+$("refreshVaultButton").addEventListener("click", refreshVault);
+
+/* ---------- EXPORT CENTRE ---------- */
+
+async function shareOrDownload(blob, filename) {
+  const file = new File([blob], filename, {
+    type:blob.type,
+    lastModified:Date.now()
+  });
+
+  if (
+    navigator.share &&
+    navigator.canShare &&
+    navigator.canShare({files:[file]})
+  ) {
+    try {
+      await navigator.share({
+        files:[file],
+        title:filename
+      });
+      return;
+    } catch(error) {
+      if (error.name === "AbortError") return;
+    }
+  }
+
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+$("exportHTMLButton").addEventListener("click", async () => {
+  try {
+    const clone = document.documentElement.cloneNode(true);
+
+    /*
+      Never include the user's GitHub token in exported HTML.
+    */
+
+    clone.querySelectorAll("input[type=password]").forEach(input => {
+      input.value = "";
+      input.removeAttribute("value");
+    });
+
+    clone.querySelectorAll("textarea").forEach(textarea => {
+      textarea.textContent = textarea.value;
+    });
+
+    const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+
+    await shareOrDownload(
+      new Blob([html], {type:"text/html;charset=utf-8"}),
+      "index.html"
+    );
+
+  } catch(error) {
+    alert("HTML export failed: " + error.message);
+  }
+});
+
+$("exportJSONButton").addEventListener("click", async () => {
+  try {
+    const data = {
+      application:"CodeForge",
+      version:"1.0",
+      exported:new Date().toISOString(),
+      javascript:$("codeEditor").value,
+      pipeline:{
+        initialInput:$("pipelineInput").value,
+        steps:getPipelineSteps()
+      }
+    };
+
+    await shareOrDownload(
+      new Blob(
+        [JSON.stringify(data,null,2)],
+        {type:"application/json;charset=utf-8"}
+      ),
+      "codeforge-project.json"
+    );
+
+  } catch(error) {
+    alert("JSON export failed: " + error.message);
+  }
+});
+
+/* ---------- OPTIONAL PYODIDE PYTHON RUNTIME ---------- */
+
+const PYODIDE_VERSION = "0.27.7";
+const PYODIDE_CDN =
+  "https://cdn.jsdelivr.net/pyodide/v" +
+  PYODIDE_VERSION + "/full/pyodide.js";
+
+let pyodideLoading = false;
+
+$("loadPythonButton").addEventListener("click", async () => {
+  if (CF.python) {
+    $("pythonStatus").textContent = "Python runtime already loaded.";
+    return;
+  }
+
+  if (pyodideLoading) return;
+
+  if (!navigator.onLine) {
+    $("pythonStatus").textContent =
+      "Internet required. Python is not available offline.";
+    return;
+  }
+
+  pyodideLoading = true;
+  $("loadPythonButton").disabled = true;
+  $("pythonStatus").textContent = "Downloading Python WASM...";
+
+  try {
+    if (typeof loadPyodide !== "function") {
+      await new Promise((resolve,reject) => {
+        const script = document.createElement("script");
+
+        script.src = PYODIDE_CDN;
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = () => reject(
+          new Error("Could not download Pyodide.")
+        );
+
+        document.head.appendChild(script);
+      });
+    }
+
+    if (typeof loadPyodide !== "function") {
+      throw new Error("Pyodide loader unavailable.");
+    }
+
+    CF.python = await loadPyodide({
+      indexURL:
+        "https://cdn.jsdelivr.net/pyodide/v" +
+        PYODIDE_VERSION + "/full/"
+    });
+
+    $("pythonStatus").textContent =
+      "Python " + CF.python.version +
+      " loaded successfully.";
+
+    $("runPythonButton").disabled = false;
+    $("loadPythonButton").textContent = "Python Loaded";
+
+  } catch(error) {
+    CF.python = null;
+
+    $("pythonStatus").textContent =
+      "Python loading failed: " + error.message;
+
+    $("loadPythonButton").disabled = false;
+
+  } finally {
+    pyodideLoading = false;
+  }
+});
+
+$("runPythonButton").addEventListener("click", async () => {
+  if (!CF.python) return;
+
+  const code = $("pythonEditor").value;
+
+  clearOutput($("pythonOutput"));
+
+  try {
+    let stdout = "";
+    let stderr = "";
+
+    CF.python.setStdout({
+      batched(text) {
+        stdout += text + "\n";
+      }
+    });
+
+    CF.python.setStderr({
+      batched(text) {
+        stderr += text + "\n";
+      }
+    });
+
+    const start = performance.now();
+
+    await CF.python.runPythonAsync(code);
+
+    if (stdout) {
+      appendOutput($("pythonOutput"), stdout, "result");
+    }
+
+    if (stderr) {
+      appendOutput($("pythonOutput"), stderr, "error");
+    }
+
+    appendOutput(
+      $("pythonOutput"),
+      "Runtime: " +
+      (performance.now() - start).toFixed(3) + " ms",
+      "meta"
+    );
+
+  } catch(error) {
+    appendOutput($("pythonOutput"), error.message, "error");
+  }
+});
+
+/* ---------- GITHUB SETTINGS ---------- */
+
+function readGitHubSettings() {
+  return {
+    token:$("githubToken").value.trim(),
+    repo:$("githubRepo").value.trim(),
+    branch:$("githubBranch").value.trim(),
+    path:$("githubPath").value.trim()
+  };
+}
+
+async function loadGitHubSettings() {
+  try {
+    const keys = ["token","repo","branch","path"];
+
+    for (const key of keys) {
+      const record = await getSetting("github_" + key);
+
+      if (record) {
+        const element = {
+          token:"githubToken",
+          repo:"githubRepo",
+          branch:"githubBranch",
+          path:"githubPath"
+        }[key];
+
+        $(element).value = record.value;
+      }
+    }
+
+  } catch(error) {
+    console.error("GitHub settings load failed:", error);
+  }
+}
+
+$("saveGitHubSettingsButton").addEventListener("click", async () => {
+  try {
+    const settings = readGitHubSettings();
+
+    validateGitHubSettings(settings);
+
+    for (const [key,value] of Object.entries(settings)) {
+      await saveSetting("github_" + key, value);
+    }
+
+    $("deployStatus").textContent =
+      "GitHub settings saved locally in IndexedDB.";
+
+  } catch(error) {
+    $("deployStatus").textContent =
+      "Settings error: " + error.message;
+  }
+});
+
+/* ---------- SELF-DEPLOYMENT ---------- */
+
+$("deployButton").addEventListener("click", async () => {
+  const button = $("deployButton");
+
+  if (!navigator.onLine) {
+    $("deployStatus").textContent =
+      "Deployment requires an internet connection.";
+    return;
+  }
+
+  const settings = readGitHubSettings();
+
+  try {
+    validateGitHubSettings(settings);
+
+    button.disabled = true;
+    button.textContent = "Deploying...";
+
+    $("deployStatus").textContent =
+      "1. Checking repository and existing file...\n" +
+      "2. Preparing UTF-8 Base64 content...\n" +
+      "3. Uploading commit to GitHub...";
+
+    $("liveURL").replaceChildren();
+
+    /*
+      Export the complete current application.
+      The password input is cleared from the deployment copy.
+    */
+
+    const clone = document.documentElement.cloneNode(true);
+
+    clone.querySelectorAll("input[type=password]").forEach(input => {
+      input.value = "";
+      input.removeAttribute("value");
+    });
+
+    clone.querySelectorAll("textarea").forEach(textarea => {
+      textarea.textContent = textarea.value;
+    });
+
+    const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+
+    const result = await deployToGitHub(settings, html);
+
+    $("deployStatus").textContent =
+      "DEPLOYMENT COMMITTED\n\n" +
+      "Commit: " + result.commitSHA + "\n" +
+      "File SHA: " + result.fileSHA + "\n\n" +
+      "GitHub Pages may take several minutes to publish.";
+
+    const link = document.createElement("a");
+    link.href = result.liveURL;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = result.liveURL;
+    link.style.color = "var(--green)";
+
+    $("liveURL").appendChild(link);
+
+    /*
+      Save non-secret settings after successful deployment.
+    */
+
+    for (const key of ["repo","branch","path"]) {
+      await saveSetting(
+        "github_" + key,
+        settings[key]
+      );
+    }
+
+    setStatus("DEPLOYMENT COMMITTED");
+
+  } catch(error) {
+    $("deployStatus").textContent =
+      "DEPLOYMENT FAILED\n\n" + error.message;
+
+    setStatus("DEPLOYMENT ERROR", "var(--red)");
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "↑ Deploy Live";
+  }
+});
+
+/* ---------- GITHUB SETUP INSTRUCTIONS ---------- */
+
+const instructions = document.createElement("div");
+
+instructions.className = "notice";
+instructions.style.marginTop = "14px";
+
+instructions.innerHTML = `
+<strong>GitHub setup — 3 steps</strong>
+<br><br>
+<strong>1. Create a fine-grained token</strong>
+<br>
+Open
+<a href="https://github.com/settings/personal-access-tokens/new"
+target="_blank" rel="noopener noreferrer" style="color:#80b4ff">
+GitHub Fine-Grained Tokens
+</a>.
+Choose your resource owner, select the target repository,
+and give the token a suitable expiry.
+<br><br>
+<strong>2. Set repository permissions</strong>
+<br>
+Under Repository permissions, set:
+<br>
+• Contents: Read and write
+<br>
+• Metadata: Read-only (mandatory)
+<br>
+Generate the token, copy it, and paste it into the
+GitHub token field above.
+<br><br>
+<strong>3. Enable GitHub Pages</strong>
+<br>
+Open your repository → Settings → Pages.
+Under Build and deployment, select Deploy from a branch.
+Choose your deployment branch (usually main) and
+the root folder (/). Save.
+<br><br>
+Return to CodeForge and tap Deploy Live.
+`;
+
+$("deployStatus").after(instructions);
+
+/* ---------- INITIALISATION ---------- */
+
+async function initialiseCodeForge() {
+  try {
+    await openDatabase();
+
+    await loadGitHubSettings();
+    await refreshVault();
+
+    if (!$("pipelineSteps").children.length) {
+      addPipelineStep(
+        "return input;"
+      );
+    }
+
+    setStatus("LOCAL ENGINE READY");
+
+  } catch(error) {
+    setStatus("STORAGE WARNING", "var(--yellow)");
+
+    appendOutput(
+      $("output"),
+      "Initialisation warning: " + error.message,
+      "warn"
+    );
+  }
+}
+
+window.addEventListener("online", () => {
+  setStatus("ONLINE");
+});
+
+window.addEventListener("offline", () => {
+  setStatus("OFFLINE MODE");
+});
+
+window.addEventListener("pagehide", () => {
+  stopExecution();
+});
+
+initialiseCodeForge();
+
+</script>
+
+<!-- =========================================================
+ SECTION 07 — PAYLOAD & CODE X-RAY INSPECTOR
+ CodeForge | Offline-first | Native iPhone Safari APIs
+========================================================== -->
+
+<style>
+#cf07 {
+  --bg:#10141d;
+  --panel:#191f2b;
+  --line:#303b4d;
+  --text:#e8edf5;
+  --muted:#94a3b8;
+  --accent:#55aaff;
+  --green:#40d99a;
+  --red:#ff6878;
+  color:var(--text);
+  background:var(--bg);
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  font:14px -apple-system,BlinkMacSystemFont,sans-serif;
+  width:100%;
+  box-sizing:border-box;
+}
+#cf07 * {box-sizing:border-box}
+#cf07 h2 {font-size:19px;margin:0 0 5px}
+#cf07 h3 {font-size:14px;margin:0 0 10px}
+#cf07 .sub {color:var(--muted);font-size:12px;margin-bottom:15px}
+#cf07 .panel {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:12px;
+  margin-bottom:12px;
+}
+#cf07 label {
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin-bottom:6px;
+}
+#cf07 textarea,#cf07 input,#cf07 select {
+  width:100%;
+  background:#0c1119;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:11px;
+  color:var(--text);
+  font:13px ui-monospace,SFMono-Regular,monospace;
+  outline:none;
+  min-width:0;
+}
+#cf07 textarea {resize:vertical;min-height:100px}
+#cf07 input:focus,#cf07 textarea:focus {
+  border-color:var(--accent);
+}
+#cf07 button {
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#263448;
+  color:white;
+  padding:11px 12px;
+  min-height:42px;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+#cf07 button.primary {
+  background:#1769b5;
+  border-color:#398fe0;
+}
+#cf07 button.success {
+  background:#14583e;
+  border-color:#24865f;
+}
+#cf07 button:active {opacity:.75}
+#cf07 .actions {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  margin-top:9px;
+}
+#cf07 .grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+#cf07 .metric {
+  background:#0d131d;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:9px;
+  min-width:0;
+}
+#cf07 .metric span {
+  display:block;
+  font-size:11px;
+  color:var(--muted);
+  margin-bottom:5px;
+}
+#cf07 .metric strong {
+  display:block;
+  font-size:13px;
+  overflow-wrap:anywhere;
+  font-family:ui-monospace,monospace;
+}
+#cf07 .output {
+  background:#0b1018;
+  border:1px solid var(--line);
+  padding:11px;
+  border-radius:8px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  overflow-x:auto;
+  min-height:70px;
+  max-height:340px;
+  overflow-y:auto;
+  font:12px/1.55 ui-monospace,monospace;
+}
+#cf07 .status {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:8px;
+  min-height:18px;
+}
+#cf07 .good {color:var(--green)}
+#cf07 .bad {color:var(--red)}
+#cf07 .tag {
+  display:inline-block;
+  color:#8dc9ff;
+  background:#172c40;
+  border:1px solid #284966;
+  border-radius:5px;
+  padding:3px 6px;
+  font-size:10px;
+  margin:2px;
+}
+#cf07 .match {
+  background:#704e00;
+  color:#fff2b3;
+  border-radius:2px;
+}
+#cf07 .small {font-size:11px;color:var(--muted)}
+#cf07 .scroll {overflow-x:auto}
+#cf07 .capture {
+  padding:7px;
+  border-bottom:1px solid var(--line);
+  overflow-wrap:anywhere;
+  font-family:ui-monospace,monospace;
+  font-size:12px;
+}
+#cf07 .capture:last-child {border:0}
+#cf07 .hidden {display:none}
+@media(min-width:650px) {
+  #cf07 .wide-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+}
+</style>
+
+<section id="cf07">
+
+  <h2>07 / Payload & Code X-Ray</h2>
+  <div class="sub">
+    Payload dissection · Encoding · Hashing · Regex · JWT
+  </div>
+
+  <!-- INPUT -->
+
+  <div class="panel">
+    <h3>01 — Payload Input</h3>
+    <label for="cf07-input">Paste text, encoded data, JSON, JWT or payload</label>
+    <textarea id="cf07-input" spellcheck="false"
+      placeholder="Paste payload here..."></textarea>
+
+    <div class="actions">
+      <button class="primary" id="cf07-analyse">Analyse Payload</button>
+      <button id="cf07-clear">Clear All</button>
+    </div>
+    <div class="status" id="cf07-input-status">Waiting for input.</div>
+  </div>
+
+  <!-- DETECTION -->
+
+  <div class="panel">
+    <h3>02 — Auto-Detection</h3>
+    <div id="cf07-detection">
+      <span class="small">No payload analysed.</span>
+    </div>
+    <div id="cf07-layers" class="output" style="margin-top:10px">
+      Decoder layers will appear here.
+    </div>
+  </div>
+
+  <!-- METRICS -->
+
+  <div class="panel">
+    <h3>03 — Byte & Hash Inspector</h3>
+
+    <div class="grid">
+      <div class="metric">
+        <span>UTF-8 bytes</span>
+        <strong id="cf07-bytes">—</strong>
+      </div>
+      <div class="metric">
+        <span>UTF-16 code units</span>
+        <strong id="cf07-utf16">—</strong>
+      </div>
+      <div class="metric">
+        <span>Unicode code points</span>
+        <strong id="cf07-points">—</strong>
+      </div>
+      <div class="metric">
+        <span>Characters</span>
+        <strong id="cf07-chars">—</strong>
+      </div>
+    </div>
+
+    <div style="margin-top:12px">
+      <label>SHA-256</label>
+      <div class="output" id="cf07-sha256">Not calculated.</div>
+    </div>
+
+    <div style="margin-top:10px">
+      <label>SHA-512</label>
+      <div class="output" id="cf07-sha512">Not calculated.</div>
+    </div>
+
+    <div class="status" id="cf07-hash-status"></div>
+  </div>
+
+  <!-- JWT -->
+
+  <div class="panel">
+    <h3>04 — JWT Inspector</h3>
+    <div id="cf07-jwt-status" class="status">
+      No JWT detected.
+    </div>
+    <div id="cf07-jwt" class="output">
+      JWT header and payload will appear here.
+    </div>
+  </div>
+
+  <!-- REGEX -->
+
+  <div class="panel">
+    <h3>05 — Interactive Regex Tester</h3>
+
+    <label for="cf07-regex">Regular expression</label>
+    <input id="cf07-regex" spellcheck="false"
+      placeholder="Example: (\\w+)@(\\w+\\.\\w+)">
+
+    <div class="grid" style="margin-top:9px">
+      <div>
+        <label for="cf07-flags">Flags</label>
+        <input id="cf07-flags" value="gm">
+      </div>
+      <div>
+        <label>Match count</label>
+        <div class="metric">
+          <strong id="cf07-match-count">0</strong>
+        </div>
+      </div>
+    </div>
+
+    <label for="cf07-regex-input" style="margin-top:10px">
+      Test string
+    </label>
+    <textarea id="cf07-regex-input"
+      placeholder="Enter text to test..."></textarea>
+
+    <div class="actions">
+      <button class="primary" id="cf07-regex-run">Run Regex</button>
+      <button id="cf07-regex-clear">Clear Regex</button>
+    </div>
+
+    <label style="margin-top:12px">Highlighted matches</label>
+    <div class="output" id="cf07-highlight">
+      Regex results appear here.
+    </div>
+
+    <label style="margin-top:12px">Capture-group breakdown</label>
+    <div class="output" id="cf07-captures">
+      No capture groups yet.
+    </div>
+
+    <div class="status" id="cf07-regex-status"></div>
+  </div>
+
+  <!-- OUTPUT -->
+
+  <div class="panel">
+    <h3>06 — Decoded Output</h3>
+    <label for="cf07-output">Current decoded payload</label>
+    <textarea id="cf07-output" spellcheck="false"
+      readonly placeholder="Decoded payload appears here."></textarea>
+
+    <div class="actions">
+      <button class="success" id="cf07-copy">Copy Output</button>
+      <button class="primary" id="cf07-send">Send to JS Editor</button>
+    </div>
+
+    <div class="status" id="cf07-output-status">
+      No decoded output.
+    </div>
+  </div>
+
+  <div class="small">
+    CodeForge Section 07 · Local processing only · No payload uploads.
+  </div>
+
+</section>
+
+<script>
+(() => {
+  "use strict";
+
+  const root = document.getElementById("cf07");
+  if (!root || root.dataset.initialized === "1") return;
+  root.dataset.initialized = "1";
+
+  const $ = id => root.querySelector("#cf07-" + id);
+
+  const state = {
+    original: "",
+    decoded: "",
+    layers: [],
+    busy: false
+  };
+
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder("utf-8", {fatal:false});
+
+  function status(id, message, type="") {
+    const el = $(id);
+    el.textContent = message;
+    el.className = "status " + type;
+  }
+
+  function pretty(value) {
+    if (typeof value === "string") return value;
+    return JSON.stringify(value, null, 2);
+  }
+
+  function bytesOf(value) {
+    return encoder.encode(value);
+  }
+
+  function isPrintable(value) {
+    if (!value.length) return true;
+    let bad = 0;
+    for (const char of value) {
+      const n = char.codePointAt(0);
+      if ((n < 32 && n !== 9 && n !== 10 && n !== 13) ||
+          n === 127) bad++;
+    }
+    return bad / value.length < 0.08;
+  }
+
+  function parseJSON(value) {
+    try {
+      const parsed = JSON.parse(value);
+      return {valid:true, value:parsed};
+    } catch {
+      return {valid:false};
+    }
+  }
+
+  // ---------- BASE64 ----------
+
+  function decodeBase64(value) {
+    let s = value.trim().replace(/-/g, "+").replace(/_/g, "/");
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(s)) return null;
+    if (s.length % 4 === 1) return null;
+
+    s = s.replace(/=+$/, "");
+    s += "=".repeat((4 - s.length % 4) % 4);
+
+    try {
+      const binary = atob(s);
+      const data = new Uint8Array(binary.length);
+
+      for (let i=0;i<binary.length;i++) {
+        data[i] = binary.charCodeAt(i);
+      }
+
+      const result = decoder.decode(data);
+      return isPrintable(result) ? result : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // ---------- HEX ----------
+
+  function decodeHex(value) {
+    const s = value.trim().replace(/\s+/g, "");
+
+    if (!/^(?:[0-9a-fA-F]{2})+$/.test(s)) return null;
+    if (s.length < 4) return null;
+
+    try {
+      const data = new Uint8Array(s.length / 2);
+
+      for (let i=0;i<s.length;i+=2) {
+        data[i/2] = parseInt(s.slice(i,i+2),16);
+      }
+
+      const result = decoder.decode(data);
+      return isPrintable(result) ? result : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // ---------- URL ----------
+
+  function decodeURL(value) {
+    if (!/%[0-9a-fA-F]{2}/.test(value)) return null;
+
+    try {
+      const result = decodeURIComponent(value.replace(/\+/g," "));
+      return result !== value ? result : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // ---------- UNICODE ESCAPES ----------
+
+  function decodeUnicode(value) {
+    if (!/(?:\\u[0-9a-fA-F]{4}|\\x[0-9a-fA-F]{2})/.test(value)) {
+      return null;
+    }
+
+    try {
+      const result = value.replace(
+        /\\u([0-9a-fA-F]{4})|\\x([0-9a-fA-F]{2})/g,
+        (_,u,x) => String.fromCharCode(parseInt(u || x,16))
+      );
+      return result !== value ? result : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // ---------- JWT ----------
+
+  function decodeJWT(value) {
+    const parts = value.trim().split(".");
+    if (parts.length !== 3) return null;
+
+    const header = decodeBase64(parts[0]);
+    const payload = decodeBase64(parts[1]);
+
+    if (header === null || payload === null) return null;
+
+    const h = parseJSON(header);
+    const p = parseJSON(payload);
+
+    if (!h.valid || !p.valid) return null;
+
+    return {
+      header:h.value,
+      payload:p.value,
+      signature:parts[2]
+    };
+  }
+
+  function detectType(value) {
+    const trimmed = value.trim();
+    const types = [];
+
+    if (decodeJWT(trimmed)) types.push("JWT");
+    if (parseJSON(trimmed).valid) types.push("JSON");
+    if (decodeURL(trimmed) !== null) types.push("URL encoding");
+    if (decodeUnicode(trimmed) !== null) types.push("Unicode escapes");
+    if (decodeHex(trimmed) !== null) types.push("Hexadecimal");
+    if (decodeBase64(trimmed) !== null) types.push("Base64");
+
+    if (!types.length) types.push("Plain text / Unknown");
+
+    return types;
+  }
+
+  // ---------- MULTI-LAYER DECODER ----------
+
+  function decodeLayers(input) {
+    let current = input;
+    const layers = [];
+    const seen = new Set([current]);
+
+    const decoders = [
+      ["JWT", value => {
+        const jwt = decodeJWT(value);
+        return jwt ? pretty({
+          header:jwt.header,
+          payload:jwt.payload,
+          signature:jwt.signature
+        }) : null;
+      }],
+      ["URL", decodeURL],
+      ["Unicode escapes", decodeUnicode],
+      ["Hex", decodeHex],
+      ["Base64", decodeBase64]
+    ];
+
+    for (let depth=0;depth<8;depth++) {
+      let changed = false;
+
+      for (const [name,fn] of decoders) {
+        const result = fn(current);
+
+        if (result !== null &&
+            result !== current &&
+            !seen.has(result)) {
+
+          layers.push({
+            name,
+            before:current,
+            after:result
+          });
+
+          current = result;
+          seen.add(current);
+          changed = true;
+          break;
+        }
+      }
+
+      if (!changed) break;
+    }
+
+    return {output:current,layers};
+  }
+
+  // ---------- METRICS ----------
+
+  function updateMetrics(value) {
+    const bytes = bytesOf(value);
+
+    $("bytes").textContent = bytes.length.toLocaleString();
+    $("utf16").textContent = value.length.toLocaleString();
+    $("points").textContent = [...value].length.toLocaleString();
+    $("chars").textContent = value.length.toLocaleString();
+
+    $("sha256").textContent = "Calculating...";
+    $("sha512").textContent = "Calculating...";
+
+    status("hash-status","Calculating hashes...");
+
+    if (!crypto.subtle) {
+      $("sha256").textContent = "Web Crypto unavailable";
+      $("sha512").textContent = "Web Crypto unavailable";
+      status("hash-status","Open CodeForge in a supported secure context.","bad");
+      return;
+    }
+
+    const snapshot = value;
+
+    Promise.all([
+      crypto.subtle.digest("SHA-256",bytes),
+      crypto.subtle.digest("SHA-512",bytes)
+    ]).then(results => {
+      if ($("input").value !== snapshot) return;
+
+      const hex = buffer =>
+        Array.from(new Uint8Array(buffer))
+          .map(x=>x.toString(16).padStart(2,"0"))
+          .join("");
+
+      $("sha256").textContent = hex(results[0]);
+      $("sha512").textContent = hex(results[1]);
+
+      status("hash-status","Hash calculations complete.","good");
+    }).catch(error => {
+      status("hash-status","Hash error: " + error.message,"bad");
+    });
+  }
+
+  // ---------- JWT DISPLAY ----------
+
+  function showJWT(value) {
+    const jwt = decodeJWT(value);
+
+    if (!jwt) {
+      $("jwt").textContent = "No valid three-part JWT detected.";
+      status("jwt-status","JWT not detected.");
+      return;
+    }
+
+    const p = jwt.payload;
+    let expiry = "No exp claim.";
+
+    if (typeof p.exp === "number") {
+      const date = new Date(p.exp * 1000);
+      expiry = [
+        "Expiry: " + date.toISOString(),
+        "Unix timestamp: " + p.exp,
+        "Status: " + (Date.now()/1000 >= p.exp ? "EXPIRED" : "NOT EXPIRED")
+      ].join("\n");
+    }
+
+    $("jwt").textContent =
+      "HEADER\n" + pretty(jwt.header) +
+      "\n\nPAYLOAD\n" + pretty(jwt.payload) +
+      "\n\nSIGNATURE (encoded segment)\n" + jwt.signature +
+      "\n\nEXPIRY\n" + expiry;
+
+    status("jwt-status",
+      "Three-part JWT decoded. Signature NOT verified.",
+      "good"
+    );
+  }
+
+  // ---------- ANALYSIS ----------
+
+  async function analyse() {
+    if (state.busy) return;
+
+    const input = $("input").value;
+    state.original = input;
+
+    if (!input.trim()) {
+      status("input-status","Enter a payload first.","bad");
+      return;
+    }
+
+    state.busy = true;
+    status("input-status","Analysing...");
+
+    try {
+      const types = detectType(input);
+
+      $("detection").replaceChildren();
+
+      types.forEach(type => {
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = type;
+        $("detection").appendChild(tag);
+      });
+
+      const result = decodeLayers(input);
+
+      state.decoded = result.output;
+      state.layers = result.layers;
+
+      $("output").value = result.output;
+
+      $("layers").textContent = result.layers.length
+        ? result.layers.map((layer,i) =>
+            `${i+1}. ${layer.name}\n` +
+            `Input length: ${layer.before.length}\n` +
+            `Output length: ${layer.after.length}\n` +
+            `Output preview: ${layer.after.slice(0,250)}`
+          ).join("\n\n")
+        : "No recognised encoding layers were decoded.";
+
+      updateMetrics(input);
+      showJWT(input);
+
+      if (result.output !== input) {
+        status("output-status",
+          result.layers.length + " decoding layer(s) completed.",
+          "good"
+        );
+      } else {
+        status("output-status","Original input retained; no decoding applied.");
+      }
+
+      status("input-status","Analysis complete.","good");
+
+    } catch(error) {
+      status("input-status","Analysis failed: " + error.message,"bad");
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  // ---------- COPY OUTPUT ----------
+
+  async function copyOutput() {
+    const value = $("output").value;
+
+    if (!value) {
+      status("output-status","Nothing to copy.","bad");
+      return;
+    }
+
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard API unavailable");
+      }
+
+      await navigator.clipboard.writeText(value);
+
+      const button = $("copy");
+      const previous = button.textContent;
+
+      button.textContent = "Copied!";
+      button.classList.add("success");
+      status("output-status","Copied!","good");
+
+      setTimeout(() => {
+        button.textContent = previous;
+        button.classList.remove("success");
+      },1800);
+
+    } catch(error) {
+      status("output-status",
+        "Clipboard unavailable. Select and copy the output manually.",
+        "bad"
+      );
+    }
+  }
+
+  // ---------- SEND TO SECTION 01 ----------
+
+  function sendToEditor() {
+    const code = $("output").value;
+
+    if (!code) {
+      status("output-status","No output available to send.","bad");
+      return;
+    }
+
+    // Integration event for CodeForge Section 01.
+    window.dispatchEvent(new CustomEvent(
+      "codeforge:send-to-editor",
+      {detail:{code,source:"section-07"}}
+    ));
+
+    // Direct editor lookup.
+    const selectors = [
+      "#cf01-editor",
+      "#code-editor",
+      "#js-editor",
+      "#editor",
+      "#codeInput",
+      "#jsCode",
+      "textarea[data-section='01']",
+      "textarea[data-editor='javascript']"
+    ];
+
+    let editor = null;
+
+    for (const selector of selectors) {
+      const candidate = document.querySelector(selector);
+
+      if (candidate && !root.contains(candidate)) {
+        editor = candidate;
+        break;
+      }
+    }
+
+    if (editor) {
+      if ("value" in editor) {
+        editor.value = code;
+        editor.dispatchEvent(new Event("input",{bubbles:true}));
+        editor.dispatchEvent(new Event("change",{bubbles:true}));
+        editor.focus();
+      }
+
+      status("output-status",
+        "Sent to Section 01 editor.",
+        "good"
+      );
+
+      return;
+    }
+
+    status("output-status",
+      "Payload dispatched. Connect the Section 01 editor adapter if needed.",
+      "good"
+    );
+  }
+
+  // ---------- REGEX ----------
+
+  function escapeHTML(value) {
+    return value.replace(/[&<>"']/g,char => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    })[char]);
+  }
+
+  function runRegex() {
+    const pattern = $("regex").value;
+    const flags = $("flags").value;
+    const input = $("regex-input").value;
+
+    $("captures").textContent = "";
+    $("highlight").textContent = "";
+    $("match-count").textContent = "0";
+
+    try {
+      if (pattern.length > 2000 || input.length > 100000) {
+        throw new Error("Input exceeds the safety limit.");
+      }
+
+      if (/[^dgimsuvy]/.test(flags) ||
+          new Set(flags).size !== flags.length) {
+        throw new Error("Invalid or duplicate regex flags.");
+      }
+
+      const regex = new RegExp(pattern,flags);
+      const matches = [];
+
+      if (!regex.global && !regex.sticky) {
+        const match = regex.exec(input);
+        if (match) matches.push(match);
+      } else {
+        let match;
+        let count = 0;
+
+        while ((match=regex.exec(input)) !== null) {
+          matches.push(match);
+          count++;
+
+          if (count >= 500) break;
+
+          if (match[0] === "") {
+            regex.lastIndex += 1;
+          }
+        }
+      }
+
+      $("match-count").textContent = matches.length;
+
+      // Build safe HTML from text segments.
+      let html = "";
+      let position = 0;
+
+      matches.forEach(match => {
+        const start = match.index;
+        const end = start + match[0].length;
+
+        if (start < position) return;
+
+        html += escapeHTML(input.slice(position,start));
+        html += '<mark class="match">' +
+          escapeHTML(match[0]) +
+          '</mark>';
+
+        position = end;
+      });
+
+      html += escapeHTML(input.slice(position));
+      $("highlight").innerHTML = html || escapeHTML(input);
+
+      if (!matches.length) {
+        $("captures").textContent = "No matches found.";
+      } else {
+        const lines = [];
+
+        matches.forEach((match,index) => {
+          lines.push("MATCH " + (index+1));
+          lines.push("Full match: " + match[0]);
+          lines.push("Index: " + match.index);
+
+          for (let i=1;i<match.length;i++) {
+            lines.push(
+              "Group " + i + ": " +
+              (match[i] === undefined ? "(undefined)" : match[i])
+            );
+          }
+
+          lines.push("");
+        });
+
+        $("captures").textContent = lines.join("\n");
+      }
+
+      status("regex-status",
+        matches.length + " match(es) found.",
+        "good"
+      );
+
+    } catch(error) {
+      $("highlight").textContent = "Regex error.";
+      $("captures").textContent = error.message;
+      status("regex-status",error.message,"bad");
+    }
+  }
+
+  // ---------- EVENTS ----------
+
+  $("analyse").addEventListener("click",analyse);
+
+  $("clear").addEventListener("click",() => {
+    state.original = "";
+    state.decoded = "";
+    state.layers = [];
+
+    $("input").value = "";
+    $("output").value = "";
+    $("detection").textContent = "No payload analysed.";
+    $("layers").textContent = "Decoder layers will appear here.";
+    $("jwt").textContent = "No JWT analysed.";
+    $("bytes").textContent = "—";
+    $("utf16").textContent = "—";
+    $("points").textContent = "—";
+    $("chars").textContent = "—";
+    $("sha256").textContent = "Not calculated.";
+    $("sha512").textContent = "Not calculated.";
+
+    status("input-status","Cleared.");
+    status("jwt-status","No JWT detected.");
+    status("output-status","No decoded output.");
+  });
+
+  $("copy").addEventListener("click",copyOutput);
+  $("send").addEventListener("click",sendToEditor);
+
+  $("regex-run").addEventListener("click",runRegex);
+
+  $("regex-clear").addEventListener("click",() => {
+    $("regex").value = "";
+    $("flags").value = "gm";
+    $("regex-input").value = "";
+    $("highlight").textContent = "Regex results appear here.";
+    $("captures").textContent = "No capture groups yet.";
+    $("match-count").textContent = "0";
+    status("regex-status","Regex cleared.");
+  });
+
+  // Keep byte metrics current while typing.
+  $("input").addEventListener("input",() => {
+    const value = $("input").value;
+    const bytes = bytesOf(value);
+
+    $("bytes").textContent = bytes.length.toLocaleString();
+    $("utf16").textContent = value.length.toLocaleString();
+    $("points").textContent = [...value].length.toLocaleString();
+    $("chars").textContent = value.length.toLocaleString();
+  });
+
+})();
+</script>
+</body>
+</html>
